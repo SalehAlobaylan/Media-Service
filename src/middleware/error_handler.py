@@ -23,6 +23,14 @@ class ImageEmbeddingError(Exception):
     """Failure in /v1/embed/image surface."""
 
 
+class OcrError(Exception):
+    """Failure in /v1/ocr/slides surface."""
+
+
+class OcrUnavailableError(Exception):
+    """OCR backend is unavailable in this runtime (retryable 503)."""
+
+
 async def global_error_handler(request: Request, exc: Exception) -> JSONResponse:
     request_id = getattr(request.state, "request_id", "unknown")
 
@@ -79,6 +87,30 @@ async def global_error_handler(request: Request, exc: Exception) -> JSONResponse
             content={
                 "error": "Image embedding request failed",
                 "error_code": "IMAGE_EMBEDDING_FAILED",
+                "retryable": False,
+                "request_id": request_id,
+            },
+        )
+
+    if isinstance(exc, OcrUnavailableError):
+        return JSONResponse(
+            status_code=503,
+            headers={"Retry-After": "30"},
+            content={
+                "error": "Slide OCR backend is currently unavailable",
+                "error_code": "OCR_UNAVAILABLE",
+                "retryable": True,
+                "retry_after_seconds": 30,
+                "request_id": request_id,
+            },
+        )
+
+    if isinstance(exc, OcrError):
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": "Slide OCR request failed",
+                "error_code": "OCR_FAILED",
                 "retryable": False,
                 "request_id": request_id,
             },

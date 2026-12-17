@@ -57,6 +57,20 @@ model_loaded = Gauge(
     ["model_name"],
 )
 
+# ─── Slide OCR (Carousel Explainers) ────────────────────────
+
+ocr_slides_total = Counter(
+    "media_ocr_slides_total",
+    "Total slide OCR requests",
+    ["status"],
+)
+
+ocr_duration_seconds = Histogram(
+    "media_ocr_duration_seconds",
+    "Slide OCR batch processing time",
+    buckets=[0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60],
+)
+
 workload_admission_total = Counter(
     "media_workload_admission_total",
     "Media workload admission decisions.",

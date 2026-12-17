@@ -12,6 +12,7 @@ from src.config import Settings
 from src.middleware.error_handler import (
     CircuitOpenError,
     ImageEmbeddingError,
+    OcrError,
     AsyncTranscriptionURLRequiredError,
     TranscriptionError,
     global_error_handler,
@@ -21,7 +22,7 @@ from src.middleware.logging import LoggingMiddleware
 from src.middleware.request_id import RequestIDMiddleware
 from src.models.manager import ModelManager
 from src.queue import ArqPoolManager
-from src.routes import caption_import, embed_image, health, transcribe
+from src.routes import caption_import, embed_image, health, ocr, transcribe
 from src.services.workload import WorkloadAdmission
 from src.utils.logging import get_logger, setup_logging
 from src.utils.tempdir import resolve_media_temp_dir
@@ -139,6 +140,7 @@ app.include_router(health.router)
 app.include_router(transcribe.router, prefix="/v1")
 app.include_router(caption_import.router, prefix="/v1")
 app.include_router(embed_image.router, prefix="/v1")
+app.include_router(ocr.router, prefix="/v1")
 app.include_router(migration_router)
 
 # Error handlers
@@ -147,6 +149,7 @@ for exc_class in (
     TranscriptionError,
     AsyncTranscriptionURLRequiredError,
     ImageEmbeddingError,
+    OcrError,
 ):
     app.add_exception_handler(exc_class, global_error_handler)  # type: ignore[arg-type]
 app.add_exception_handler(Exception, global_error_handler)  # type: ignore[arg-type]

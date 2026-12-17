@@ -17,14 +17,18 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 # System deps:
-#   ffmpeg          — faster-whisper's audio decoding fallback path
-#   libgomp1        — OpenMP runtime, used by sentence-transformers / CLIP
-#                     (without this, torch raises ImportError on slim images)
-#   curl            — for the healthcheck below
-#   ca-certificates — HTTPS to Hugging Face / CMS write-back
+#   ffmpeg             — faster-whisper's audio decoding fallback path
+#   libgomp1           — OpenMP runtime, used by sentence-transformers / CLIP
+#                        (without this, torch raises ImportError on slim images)
+#   tesseract-ocr*     — Arabic + English CPU OCR engine for /v1/ocr/slides
+#   curl               — for the healthcheck below
+#   ca-certificates    — HTTPS to Hugging Face / CMS write-back
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ffmpeg \
         libgomp1 \
+        tesseract-ocr \
+        tesseract-ocr-ara \
+        tesseract-ocr-eng \
         curl \
         ca-certificates \
     && rm -rf /var/lib/apt/lists/*
